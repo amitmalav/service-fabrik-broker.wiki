@@ -13,10 +13,11 @@ This broker was inspired  by the [cf-containers-broker](https://github.com/cloud
 6. [Installing the Broker](#installing-the-broker)
 7. [Launch the Broker](#launch-the-broker)
 8. [Register the Broker](#register-the-broker)
-9. [Upload Bosh Director Based Service Releases](#upload-bosh-director-based-service-releases)
-10. [Run a Service Lifecycle](#run-a-service-lifecycle)
-11. [How to obtain Support](#how-to-obtain-support)
-12. [Advanced Debugging](#advanced-debugging)
+9. [Launch the Managers](#launch-the-managers)
+10. [Upload Bosh Director Based Service Releases](#upload-bosh-director-based-service-releases)
+11. [Run a Service Lifecycle](#run-a-service-lifecycle)
+12. [How to obtain Support](#how-to-obtain-support)
+13. [Advanced Debugging](#advanced-debugging)
 
 ## Local Development Setup (Ubuntu)
 
@@ -125,6 +126,7 @@ The required files mentioned above can be found here: https://github.com/cloudfo
 This process executes action scripts provided by services in restricted environment.
 More information on how to configure action scripts is documented here: https://github.com/cloudfoundry-incubator/service-fabrik-broker/wiki/Deployment-hooks-for-service-lifecycle-operations
 
+If predeployment actions are enabled in service catalog then deployment hook process has to be running.
 Before starting deployment hooks process, SETTINGS_PATH env variable has to be set.
 ```shell
 export SETTINGS_PATH=$(pwd)/deployment_hooks/config/settings.yml
@@ -139,11 +141,13 @@ node $(pwd)/deployment_hooks/HookServer.js
 ```
 
 ### Launch the Broker
+Assuming that apiserver is already deployed on boshlite, to start provisioning, broker process has to be started.
+
+If apiserver is not deployed already, please follow [this](https://github.com/cloudfoundry-incubator/service-fabrik-boshrelease#deploying-apiServer) guide.
 
 Useful prerequisites: When working with the broker, install `curl` (`sudo apt-get install curl`), [`jq`](https://stedolan.github.io/jq/download), and [`yaml2json`](https://github.com/bronze1man/yaml2json).
 
-Dependencies on other processes: broker process is dependent on deployment hooks process which has to be running for broker
-to run any lifecycle operation
+Dependencies on other processes: broker process is dependent on deployment hooks process which has to be running for broker to run any lifecycle operation if actions are present in service catalogs.
 
 Before starting broker process SETTINGS_PATH env variable has to be set.
 ```shell
@@ -173,6 +177,13 @@ cf service-brokers # should show the above registered service broker
 curl -sk -u broker:secret -H "X-Broker-Api-Version: 2.9" https://127.0.0.1:9293/cf/v2/catalog | jq -r ".services[].name" | xargs -L 1 -I {} cf enable-service-access {}
 cf service-access # should show all services as enabled, cf marketplace should show the same
 ```
+
+### Launch the Managers
+For running lifecycle operations, corresponding manager processes have to be started. Currently Service Fabrik Broker supports Bosh Director based and Docker Based services.
+
+#### Launch Bosh Manager
+
+#### Launch Docker Manager
 
 ### Upload Bosh Director Based Service Releases
 
