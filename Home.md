@@ -181,9 +181,11 @@ cf service-access # should show all services as enabled, cf marketplace should s
 ### Launch the Managers
 For running lifecycle operations, corresponding manager processes have to be started. Currently Service Fabrik Broker supports Bosh Director based and Docker Based services.
 
-#### Launch Bosh Manager
-
-#### Launch Docker Manager
+Assuming that all required env variables (SETTINGS_PATH, NODE_ENV) are already set. Both bosh manager and docker manager can be launched.
+```shell
+node managers/StartBoshManagers.js #to start bosh manager
+node managers/StartDockerManagers.js #to start docker manager
+```
 
 ### Upload Bosh Director Based Service Releases
 
